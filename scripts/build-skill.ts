@@ -5,7 +5,7 @@ import { SKILL_GUIDE, TOP_LEVEL_HELP } from "../src/help.js";
 const target = resolve("skills/linear-axi/SKILL.md");
 const generated = `---
 name: linear-axi
-description: Manage Linear issues, projects, initiatives, and documents through an agent-ergonomic CLI.
+description: Manage Linear issues, projects, initiatives, documents, and comments through an agent-ergonomic CLI.
 ---
 
 # linear-axi

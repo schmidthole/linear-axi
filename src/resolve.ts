@@ -1,6 +1,6 @@
 import { AxiError } from "axi-sdk-js";
 import type { Connection, LinearClient } from "./client.js";
-import type { LinearNode } from "./graphql.js";
+import { THREAD_COMMENT_SELECTION, type LinearNode } from "./graphql.js";
 
 interface LookupDefinition {
   noun: string;
@@ -94,6 +94,30 @@ export async function resolveIssue(client: LinearClient, reference: string): Pro
     ]);
   }
   return data.issue;
+}
+
+type CommentReference = { id: string } | { hash: string };
+
+export function commentReference(reference: string): CommentReference {
+  const fragment = /#comment-([\da-f]+)$/i.exec(reference)?.[1];
+  const value = fragment ?? reference;
+  if (/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value)) return { id: value.toLowerCase() };
+  if (/^[\da-f]{8}$/i.test(value)) return { hash: value.toLowerCase() };
+  throw new AxiError("Use a comment UUID, short hash, or Linear comment URL", "VALIDATION_ERROR");
+}
+
+export async function resolveComment(
+  client: LinearClient,
+  reference: CommentReference,
+): Promise<Record<string, unknown> & { id: string; parentId: string | null }> {
+  const data = await client.request<{ comment: (Record<string, unknown> & { id: string; parentId: string | null }) | null }>(
+    `query CommentGet($id: String, $hash: String) {
+      comment(id: $id, hash: $hash) { ${THREAD_COMMENT_SELECTION} }
+    }`,
+    reference,
+  );
+  if (!data.comment) throw new AxiError("Comment not found", "NOT_FOUND");
+  return data.comment;
 }
 
 export async function resolveLookup(

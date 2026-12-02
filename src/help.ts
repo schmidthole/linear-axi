@@ -1,6 +1,6 @@
 export const TOP_LEVEL_HELP = `usage: linear-axi [command] [args] [flags]
-commands[7]:
-  issue, project, initiative, document, lookup, api, setup
+commands[8]:
+  issue, project, initiative, document, comment, lookup, api, setup
 flags[3]:
   --json (after command), --help, -v/-V/--version
 examples:
@@ -8,6 +8,7 @@ examples:
   linear-axi issue list --assignee me
   linear-axi issue get ENG-123
   linear-axi project list --json
+  linear-axi comment list issue ENG-123
   linear-axi lookup teams
   linear-axi setup hooks
 `;
@@ -23,10 +24,15 @@ Command map:
 - project: create, get, list/search, update, archive/delete, issue membership, statuses, milestones
 - initiative: create, get, list, update, archive/delete, labels, project links
 - document: create, get, list/search, update, delete
+- comment: list/get/create/reply/update/delete/resolve/unresolve on issues, project and initiative overviews, and documents
 - lookup: teams, users, workflow states, labels, project statuses, milestones, priorities
 - api: authenticated escape hatch for arbitrary Linear GraphQL operations
 
 Output is concise TOON by default. Add --json after the command for JSON. Use --fields on list/detail commands and --full on content-bearing detail commands.
+
+List all discussion on a resource with linear-axi comment list <issue|project|initiative|document> <reference>. Use comment list thread <comment> for replies and comment get <comment> --full for the body, quote, URL, and resolution. Comment actions accept a UUID, a short hash, or a Linear comment URL. Create a comment tied to overview or description content with comment create --on-content. Use the Linear editor to attach a thread to a text selection.
+
+Use issue get --full --fields description, project or initiative get --full --fields description,content, and document get --full --fields content to read text. Update with --description-file or --content-file to replace the corresponding text. Use Linear's editor to modify text while retaining inline anchors.
 
 Run linear-axi <noun> --help or linear-axi <noun> <action> --help before an unfamiliar mutation. All commands are non-interactive.
 `;

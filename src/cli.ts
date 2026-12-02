@@ -1,5 +1,6 @@
 import { AxiError, exitCodeForError, runAxiCli } from "axi-sdk-js";
 import { apiCommand } from "./commands/api.js";
+import { commentCommand } from "./commands/comment.js";
 import { documentCommand } from "./commands/document.js";
 import { initiativeCommand } from "./commands/initiative.js";
 import { issueCommand } from "./commands/issue.js";
@@ -44,6 +45,7 @@ export async function main(): Promise<void> {
       project: wrap(projectCommand),
       initiative: wrap(initiativeCommand),
       document: wrap(documentCommand),
+      comment: wrap(commentCommand),
       lookup: wrap(lookupCommand),
       api: wrap(apiCommand),
       setup: async (args) => {
