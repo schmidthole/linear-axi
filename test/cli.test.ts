@@ -13,7 +13,7 @@ describe("CLI contract", () => {
     for (const flag of ["-v", "-V", "--version"]) {
       const result = run([flag]);
       expect(result.status).toBe(0);
-      expect(result.stdout).toBe("0.1.0\n");
+      expect(result.stdout).toBe("0.2.0\n");
     }
   });
 
