@@ -194,6 +194,51 @@ Documents can be attached to a project, initiative, team, or issue and assigned 
 
 Linear's public `documentDelete` operation is archive-style and returns a document archive payload. The current public mutation schema has no `documentUnarchive` operation and no permanent document-delete operation; the CLI reports the resulting `archivedAt` value.
 
+### Comments and threads
+
+```text
+linear-axi comment list <issue|project|initiative|document|thread> <reference> [--limit <n>] [--after <cursor>] [--include-archived] [--fields ...] [--full]
+linear-axi comment get <comment> [--fields ...] [--full]
+linear-axi comment create <issue|project|initiative|document> <reference> (--body <markdown> | --body-file <path>) [--on-content] [--quote <text>]
+linear-axi comment reply <comment> (--body <markdown> | --body-file <path>)
+linear-axi comment update <comment> (--body <markdown> | --body-file <path>)
+linear-axi comment delete <comment>
+linear-axi comment resolve <comment> [--resolution <reply>]
+linear-axi comment unresolve <comment>
+```
+
+List a resource to find regular discussion and existing inline comments. List a thread to see its replies. A reply has the root comment's UUID in `parentId`; a root has `parentId: null`. `resolvedAt` and `resolvingCommentId` describe the resolution on the root. Comment references accept UUIDs, short hashes, and Linear URLs with a `#comment-…` fragment. Run `comment get <comment> --full` for the body, quoted text, author, URL, and resolution details.
+
+```sh
+linear-axi comment list initiative "Q4 reliability" --fields id,author,body,quotedText,parentId,resolvedAt,url
+linear-axi comment create issue ENG-123 --body "Verified the fix"
+linear-axi comment create initiative "Q4 reliability" --on-content --body-file feedback.md --quote "Rollout begins Monday"
+linear-axi comment reply a1b2c3d4 --body-file reply.md
+linear-axi comment list thread a1b2c3d4
+linear-axi comment resolve a1b2c3d4 --resolution c5d6e7f8
+```
+
+`reply`, `resolve`, and `unresolve` act on the containing thread when given a reply. `--resolution` takes a reply in that thread. Deleting a root comment can delete all its replies. The existing `issue comment` command also creates issue comments.
+
+Use `--on-content` to discuss a project or initiative overview, or an issue description when the workspace exposes its content record. Document threads always use the document body. `--quote` records the referenced passage as text. Creating a thread anchored to a selection requires the Linear editor. Comment updates replace the Markdown body. The current API leaves the original quoted passage unchanged.
+
+### Reading and replacing descriptions and content
+
+Use `--full` with `--fields` to extract the complete editable text. Issue descriptions use `description`, project and initiative short summaries use `description` and their overviews use `content`, and document bodies use `content`.
+
+```sh
+linear-axi issue get ENG-123 --full --fields description --json
+linear-axi issue update ENG-123 --description-file issue.md
+linear-axi project get "Q4 reliability" --full --fields description,content --json
+linear-axi project update "Q4 reliability" --description-file summary.txt --content-file overview.md
+linear-axi initiative get "Expand coverage" --full --fields description,content --json
+linear-axi initiative update "Expand coverage" --content-file initiative.md
+linear-axi document get "Launch plan" --full --fields content --json
+linear-axi document update "Launch plan" --content-file plan.md
+```
+
+The file flags replace the entire selected field. Omit a text field to keep its current value. Use the Linear editor when an edit needs to preserve rich-text anchors.
+
 ### Supporting lookups
 
 ```sh

@@ -88,3 +88,12 @@ export interface LinearNode {
   project?: { id: string; name?: string } | null;
   initiative?: { id: string; name?: string } | null;
 }
+
+export const THREAD_COMMENT_SELECTION = `
+  ${COMMENT_SELECTION}
+  url quotedText parentId resolvedAt resolvingCommentId editedAt archivedAt
+  issueId projectId initiativeId documentContentId projectUpdateId initiativeUpdateId
+  resolvingUser { name email }
+  externalUser { displayName }
+  botActor { name }
+`;

@@ -20,10 +20,20 @@ describe("CLI contract", () => {
   it("shows concise self-describing help", () => {
     const result = run(["--help"]);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("commands[7]");
+    expect(result.stdout).toContain("commands[8]");
+    expect(result.stdout).toContain("document, comment, lookup");
     expect(result.stdout).toContain("--json");
     expect(result.stdout).not.toContain("built-in");
     expect(result.stdout).not.toContain("latest published");
+  });
+
+  it("exposes comment commands and validates their input before authentication", () => {
+    const help = run(["comment", "resolve", "--help"]);
+    expect(help.status).toBe(0);
+    expect(help.stdout).toContain("--resolution");
+    const invalid = run(["comment", "create", "issue", "ENG-123", "--json"]);
+    expect(invalid.status).toBe(2);
+    expect(JSON.parse(invalid.stdout)).toMatchObject({ code: "VALIDATION_ERROR", error: expect.stringContaining("comment body is required") });
   });
 
   it("validates usage before authentication and emits JSON errors on request", () => {
